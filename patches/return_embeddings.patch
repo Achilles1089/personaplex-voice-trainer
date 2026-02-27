@@ -1,0 +1,33 @@
+--- a/personaplex_mlx/models/generate.py
++++ b/personaplex_mlx/models/generate.py
+@@ -247,6 +247,7 @@
+         input_tokens: mx.array | None = None,
+         moshi_tokens: mx.array | None = None,
+         text_token: mx.array | int | None = None,
++        return_embeddings: bool = False,
+     ) -> mx.array | None:
+         if input_tokens is None:
+             input_tokens = other_audio_tokens
+@@ -255,8 +256,12 @@
+             text_token=text_token,
+         )
+         if prepared is None:
+-            return None
++            return (None, None) if return_embeddings else None
+         input_, provided_, target_, model_input_position, target_position = prepared
++        # Capture pre-transformer embeddings for voice prompt saving
++        embeddings = None
++        if return_embeddings:
++            embeddings = self.model.embed_codes(input_, ct=ct)
+         xs = self.model.embed_codes(input_, ct=ct)
+         transformer_out, text_logits = self.model.forward_embeddings(
+             xs, cross_attention_src=cross_attention_src
+@@ -264,7 +269,9 @@
+-        return self._process_step_output(
++        result = self._process_step_output(
+             transformer_out, text_logits, provided_, target_,
+             model_input_position, target_position,
+         )
++        if return_embeddings:
++            return result, embeddings
++        return result

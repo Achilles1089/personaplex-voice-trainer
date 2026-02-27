@@ -1,0 +1,11 @@
+# PersonaPlex Voice Trainer — Requirements
+# Runs on Apple Silicon (MLX)
+
+mlx>=0.15.0
+numpy>=1.24.0
+torch>=2.0.0
+sphn>=0.2.0
+rustymimi>=0.2.0
+sentencepiece>=0.1.99
+huggingface-hub>=0.20.0
+gradio>=4.0.0
